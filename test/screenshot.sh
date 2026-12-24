@@ -76,7 +76,7 @@ focus_pane() {
       | grep -qE "name=\"$name\" focus=true" && return 0
     sleep 0.2
   done
-  sleep 0.3 # proceed anyway; an unconfirmed focus is rare and still recorded
+  sleep 0.3 # proceed anyway
 }
 for i in $(seq "$N" -1 1); do focus_pane "$i"; done
 

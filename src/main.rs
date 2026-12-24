@@ -587,8 +587,7 @@ mod tests {
         // to zellij's actual TiledPaneLayout::split_space slot order: getting it wrong
         // puts the wrong pane in the big slot. For Right/PinwheelCw the sides pinwheel
         // (Right, Bottom, Left, Top), so unlike a same-side caterpillar, the corner is
-        // not pinned to slot 0. The outermost dominant (rank 0) still lands early (slot 1),
-        // which is what apply_pane_id_ordering relies on.
+        // not pinned to slot 0. The outermost dominant (rank 0) still lands early (slot 1).
         let ranks = Spiral::build(5, Side::Right, pinwheel(Turn::Cw)).flatten_ranks();
         assert_eq!(ranks, vec![2, 0, 1, 3, 4]);
     }

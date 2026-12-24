@@ -75,8 +75,7 @@ function parseTree(lines) {
 // emits exactly two children per split.
 //
 // We carry rectangles as fractional canvas coordinates [x0,y0,x1,y1] (0..1) so a
-// split's boundary is a single shared coordinate: the lead child's far edge IS the
-// dom child's near edge. Snapping both to the same grid line at draw time makes
+// split's boundary is a single shared coordinate. Snapping both children to the same grid line at draw time makes
 // neighbours share one border line instead of drawing two adjacent ones.
 
 function leafCount(node) {
@@ -177,9 +176,8 @@ process.stdin.on('data', (d) => (input += d));
 process.stdin.on('end', () => {
   const lines = liveTabLines(input);
   if (lines.length === 0) {
-    // No live tab in the dump — usually a session that didn't relayout (flaky
-    // headless start). Emit a clear marker instead of a blank/garbled box.
-    process.stdout.write('(no live tab in dump — relayout did not run)\n');
+    // Emit a clear marker instead of a blank/garbled box.
+    process.stdout.write('(no live tab in dump)\n');
     return;
   }
   const tree = parseTree(lines);

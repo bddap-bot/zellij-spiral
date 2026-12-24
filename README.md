@@ -60,7 +60,7 @@ Same focused pane (`1`, the big slot on the right); Pinwheel spins `3/4/5` aroun
 nix run github:bddap-bot/zellij-spiral
 ```
 
-Drops you into a live session (the forked zellij + plugin + a few panes). The first launch prompts to grant **ReadApplicationState** + **ChangeApplicationState** — press `y`, then move focus around.
+Drops you into a live session (the forked zellij + plugin + two panes). The first launch prompts to grant **ReadApplicationState** + **ChangeApplicationState** — press `y`, then move focus around.
 
 > First run builds a patched zellij from source (~10 min), then caches.
 

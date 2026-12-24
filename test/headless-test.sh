@@ -23,9 +23,7 @@
 #
 # The re-keying check (check 2) changes focus inside ONE live session (focus-pane-id)
 # and asserts the dominant pane follows. This requires the fork to keep delivering
-# PaneUpdate to a self-hidden plugin: hide_self() suppresses the plugin pane, and
-# stock zellij drops suppressed plugins from the active-tab event broadcast, so the
-# spiral would go deaf the moment it hid and never re-tile on a later focus change.
+# PaneUpdate to a self-hidden plugin: hide_self() suppresses the plugin pane.
 # The fork includes suppressed plugins in that broadcast (Screen::targeted_plugin_ids
 # via Tab::get_all_plugin_ids), so a pure focus change alone re-keys the spiral.
 
@@ -103,10 +101,7 @@ skeleton() {
         d'
 }
 
-# The exact skeleton the plugin must produce for N panes (mirrors Spiral::to_kdl() in
-# src/main.rs, skeleton only): outermost split vertical, peel one leaf off the
-# trailing side per level, recurse on the leading side flipping direction, base
-# case a single leaf.
+# The skeleton the plugin must produce for N = 3 or 4 panes with the default config.
 expected_skeleton() {
   local n="$1"
   local vertical=1 k="$n" d

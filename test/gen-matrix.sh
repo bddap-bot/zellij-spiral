@@ -29,8 +29,8 @@ for start in "${STARTS[@]}"; do
     } > "$f" 2>>"${MATRIX_ERR:-/dev/null}"
     # Sanity: EVERY pane 1..N must appear in the diagram (header line excluded). The
     # renderer once dropped children past the second of a zellij-flattened same-axis
-    # split (the missing-pane bug); assert the full set so a regression — or a
-    # scrambled-MRU headless race — is never silently trusted.
+    # split (the missing-pane bug); assert the full set so a regression is
+    # never silently trusted.
     present="$(tail -n +2 "$f" | grep -oE '[0-9]+' | sort -un | tr '\n' ' ')"
     miss=""
     for k in $(seq 1 "$N"); do case " $present " in *" $k "*) ;; *) miss="$miss $k";; esac; done
@@ -39,8 +39,8 @@ for start in "${STARTS[@]}"; do
   done
 done
 echo "generated $count screenshots in $OUT"
-# Hard-fail (not just warn) if any combo dropped a pane, so a renderer regression or
-# scrambled-MRU race fails CI / the caller instead of producing a quietly-wrong matrix.
+# Hard-fail (not just warn) if any combo dropped a pane, so a renderer regression
+# fails the caller instead of producing a quietly-wrong matrix.
 # (Must be an if, not `[ … ] && { … }`: the latter's exit status on the no-fail path
 # is 1, which — as the script's last command — would make a clean run exit non-zero.)
 if [ -n "${fail:-}" ]; then

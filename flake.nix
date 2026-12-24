@@ -38,9 +38,8 @@
           rev = builtins.elemAt forkUrl 2;
         };
 
-        # A rust toolchain that includes the wasm32-wasip1 std. The stock pinned
-        # rustc ships only wasm32-unknown-unknown, which zellij plugins can't use
-        # — zellij plugins are WASI modules.
+        # A rust toolchain that includes the wasm32-wasip1 std, which the stock
+        # pinned rustc lacks — zellij plugins are WASI modules.
         rustWasm = pkgs.rust-bin.stable.latest.default.override {
           targets = [ "wasm32-wasip1" ];
         };
@@ -62,8 +61,6 @@
             pkgs.pkg-config
             pkgs.protobuf
           ];
-          # gcc/protobuf are for build scripts in the dependency tree (prost &
-          # friends), compiled natively during the otherwise-wasm build.
           buildInputs = [ pkgs.gcc ];
 
           buildPhase = ''
@@ -83,7 +80,7 @@
         };
 
         # ---- the forked zellij binary ----
-        # Reuse nixpkgs' whole zellij build (protoc, embedded assets, plugin
+        # Reuse nixpkgs' whole zellij build (embedded assets, plugin
         # bundling, manpage, completions) and only repoint src + cargo deps at
         # the fork. zellij is a wrapper over zellij-unwrapped; override the latter.
         #

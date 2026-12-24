@@ -80,14 +80,13 @@ Pass as plugin key/values (`--configuration k=v` on the CLI, or a `plugin { … 
 
 ## Why a forked zellij
 
-Stock zellij binds retained panes to layout slots by its own internal order, with no plugin lever to override it — so the geometry is right but the *wrong* pane lands in the dominant slot. The plugin needs [`bddap-bot/zellij` @ `pane-slot-binding`](https://github.com/bddap-bot/zellij/tree/pane-slot-binding) (one commit over upstream 0.45), which adds an `override_layout_with_pane_ordering` command to `zellij-tile`. `nix run` above builds and runs it for you; the rest of this section is for building by hand.
+Stock zellij binds retained panes to layout slots by its own internal order, with no plugin lever to override it — so the geometry is right but the *wrong* pane lands in the dominant slot. The plugin needs [`bddap-bot/zellij` @ `pane-slot-binding`](https://github.com/bddap-bot/zellij/tree/pane-slot-binding), which adds an `override_layout_with_pane_ordering` command to `zellij-tile`. `nix run` above builds and runs it for you.
 
 ## Building by hand
 
 ```sh
 # plugin wasm — the dev shell gives a toolchain with the wasm32-wasip1 target
-# (stock rustc ships only wasm32-unknown-unknown; zellij plugins are WASI)
-# and the forked zellij on PATH:
+# (zellij plugins are WASI modules) and the forked zellij on PATH:
 nix develop --command cargo build --release --target wasm32-wasip1
 # -> target/wasm32-wasip1/release/zellij-spiral.wasm
 

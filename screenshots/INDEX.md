@@ -4,13 +4,12 @@
 run of the plugin under the forked zellij. Each `<start>-<spin>.txt` is a top-down
 view of the tab; every box is a pane labelled with its **MRU rank** — `1` = the
 focused/dominant pane (the big slot), `2` the next-most-recent, … up to the
-innermost corner. The MRU is fixed (panes focused `5,4,3,2,1` so `1` is most recent)
-so every combo is directly comparable.
+innermost corner. The MRU is fixed (`1` is focused) so every combo is
+directly comparable.
 
 > Proportions: the dominant pane at each level gets **62%** (golden ratio), the
-> remainder 38%. The boxes are drawn at those true proportions (the headless dump
-> reports flat 50% sizes, so the renderer re-derives proportions from the split
-> topology — see `test/render-ascii.js`).
+> remainder 38%. The boxes are drawn at those proportions, derived from the split
+> topology rather than the dumped sizes — see `test/render-ascii.js`.
 
 ## The model — exactly 16 valid states
 
@@ -34,10 +33,10 @@ Which side the **dominant (focused) pane** occupies at the outermost level. Pane
 
 ### `spin` ∈ { PinwheelCw, PinwheelCcw, StaircaseCw, StaircaseCcw }
 
-> **Config key gotcha:** the model calls this "direction", but **zellij reserves the
-> plugin-config key `direction`** and silently strips it (`PluginUserConfiguration::
-> new` removes it), so it would never reach the plugin. The plugin therefore reads
-> the key **`spin`**. `start` is not reserved and passes through normally.
+> **Config key gotcha:** **zellij reserves the plugin-config key `direction`** and
+> silently strips it (`PluginUserConfiguration::new` removes it), so it would never
+> reach the plugin. The plugin therefore reads the key **`spin`**. `start` is not
+> reserved and passes through normally.
 
 `spin` is a **pattern × turn**. Level 0 is always `start` (so the focused pane lands
 where asked), which is why every `start × spin` pair is a clean, distinct spiral.
@@ -81,7 +80,7 @@ Right  StaircaseCcw  Right, Top, Right, Top
 
 ```sh
 # Build the plugin wasm (from the repo root):
-nix-shell --run 'cargo build --release --target wasm32-wasip1'
+nix develop --command cargo build --release --target wasm32-wasip1
 
 # One screenshot:                 test/screenshot.sh <start> <spin> [n_panes]
 # All 16 into screenshots/:       test/gen-matrix.sh [n_panes]

@@ -2,20 +2,6 @@
 //! golden spiral, re-keyed on every focus change so the focused (most-recently-
 //! focused) pane occupies the dominant slot.
 //!
-//! The spiral peels one pane per level into the trailing (right, then bottom,
-//! alternating) side and recurses into the remainder, so the dominant slot is the
-//! full-height pane on the right and the least-dominant pane ends alone in the
-//! innermost corner:
-//!
-//! ```text
-//!  +-------------+--------+
-//!  |             |        |
-//!  +------+------+ domin- |
-//!  |      |      |  ant   |
-//!  | …    |      |        |
-//!  +------+------+--------+
-//! ```
-//!
 //! Panes are bound to slots by most-recently-focused order: the focused pane gets
 //! the dominant slot, the next-most-recent the next slot, and so on down to the
 //! innermost corner. This requires the forked zellij's
@@ -116,8 +102,7 @@ struct Spin {
 #[derive(Default)]
 struct State {
     /// Terminal pane ids in most-recently-focused order: `mru[0]` is the currently
-    /// focused pane, `mru[1]` the previously focused, and so on. Drives both when we
-    /// relayout and which pane lands in which slot.
+    /// focused pane, `mru[1]` the previously focused, and so on.
     mru: Vec<u32>,
     /// The focused pane as of our last relayout, or `None` before the first. The
     /// change-guard keys off this rather than `mru.first()` so the FIRST relayout
@@ -137,15 +122,13 @@ struct State {
     /// `master_size` config; the recursion gets the complement.
     master_size: String,
     /// Side the dominant (focused) pane occupies at the outermost level — the
-    /// plugin's `start` config. The owner-reference spiral is `Right`.
+    /// plugin's `start` config.
     start: Side,
     /// How the dominant side moves inward — the plugin's `spin` config. A pattern ×
     /// turn (see `Spin`); defaults to `Pinwheel` / `Cw`.
     spin: Spin,
 }
 
-// A default `Side`/`Spin` is needed only so `#[derive(Default)] State` works; the
-// real values always come from config in `load`. Pick the owner-reference pair.
 impl Default for Side {
     fn default() -> Self {
         Side::Right
@@ -174,7 +157,7 @@ impl ZellijPlugin for State {
             .cloned()
             .unwrap_or_else(|| DEFAULT_MASTER_SIZE.to_string());
         // `start` / `spin` shape the spiral (see Side/Spin). Unknown or missing values
-        // fall back to the owner-reference spiral rather than failing, so a typo
+        // fall back to the default spiral rather than failing, so a typo
         // degrades to a sensible layout instead of no layout.
         //
         // The spin key is `spin`, NOT `direction`: zellij reserves `direction` as a
@@ -190,9 +173,7 @@ impl ZellijPlugin for State {
             .and_then(|s| parse_spin(s))
             .unwrap_or_default();
         // Hide from the tiled grid: this plugin renders nothing, and staying out
-        // of the layout keeps it from being arranged into the spiral and lets the
-        // relayout drop tiled plugin panes (see override below) without ever
-        // closing us.
+        // of the layout keeps it from being arranged into the spiral.
         hide_self();
         // ReadApplicationState → receive PaneUpdate; ChangeApplicationState →
         // issue override_layout. Granted once by the user (or pre-seeded in
@@ -312,9 +293,8 @@ impl State {
         override_layout_with_pane_ordering(
             LayoutInfo::Stringified(layout),
             true,  // retain existing terminal panes (rearrange, don't spawn)
-            false, // drop retained tiled plugin panes: the default ui bars re-home
-                   // to the tab frame instead of polluting a spiral slot, and we
-                   // hid ourselves so we are never a casualty
+            false, // close tiled plugin panes, the default ui bars included, so
+                   // none takes a spiral slot
             true,  // active tab only
             BTreeMap::new(),
             pane_id_ordering,
@@ -403,11 +383,9 @@ impl Spiral {
     /// Slot order is *not* the textual leaf order. zellij walks the layout
     /// breadth-first (TiledPaneLayout::split_space): at each split it takes the first
     /// leaf of the first child's subtree, then defers that subtree's remaining leaves
-    /// until after the other children. So a caterpillar's order is
-    /// `[corner, dominant₀, dominant₁, …]` — the outermost dominant lands in slot 1,
-    /// not last. We mirror that exact walk here so the binding can never drift from
-    /// what the engine does (the previous closed-form was correct only for the one
-    /// hardcoded spiral). `apply_pane_id_ordering` then maps slot k ← ordering[k].
+    /// until after the other children. We mirror that exact walk here so the binding
+    /// can never drift from what the engine does (the previous closed-form was correct
+    /// only for the one hardcoded spiral). `apply_pane_id_ordering` then maps slot k ← ordering[k].
     fn flatten_ranks(&self) -> Vec<usize> {
         self.to_node().breadth_first()
     }
@@ -608,9 +586,8 @@ mod tests {
         // A concrete regression guard pinning the hand-ported breadth-first traversal
         // to zellij's actual TiledPaneLayout::split_space slot order: getting it wrong
         // puts the wrong pane in the big slot. For Right/PinwheelCw the sides pinwheel
-        // (Right, Bottom, Left, Top), so the dominant alternates trailing/leading
-        // across levels — unlike a same-side caterpillar, the corner is no longer
-        // pinned to slot 0. The outermost dominant (rank 0) still lands early (slot 1),
+        // (Right, Bottom, Left, Top), so unlike a same-side caterpillar, the corner is
+        // not pinned to slot 0. The outermost dominant (rank 0) still lands early (slot 1),
         // which is what apply_pane_id_ordering relies on.
         let ranks = Spiral::build(5, Side::Right, pinwheel(Turn::Cw)).flatten_ranks();
         assert_eq!(ranks, vec![2, 0, 1, 3, 4]);
@@ -675,12 +652,8 @@ mod tests {
 
     #[test]
     fn no_two_adjacent_levels_share_a_split_axis() {
-        // The KDL emits strictly binary splits and the breadth-first slot order (and
-        // its `[2,0,1,3,4]`-style mapping) assumes that. zellij COLLAPSES consecutive
-        // same-axis splits into one N-ary node, which would desync the emitted-vs-
-        // applied slot order. So no (start, spin) may produce two adjacent same-axis
-        // levels — Pinwheel turns 90°/level and Staircase alternates with a
-        // perpendicular side, so both always alternate axes; this pins that invariant.
+        // Pinwheel turns 90°/level and Staircase alternates with a perpendicular side,
+        // so both always alternate axes; this pins that invariant.
         for n in [2usize, 3, 5, 8, 13] {
             for start in STARTS {
                 for spin in SPINS {

@@ -12,7 +12,7 @@
 #
 # The only thing that normally needs a human is granting the plugin's
 # ReadApplicationState + ChangeApplicationState permissions; we grant them by
-# pre-writing zellij's on-disk permission cache (see GRANT below).
+# pre-writing zellij's on-disk permission cache.
 #
 # Point it at the forked binary (built per the project README), e.g.:
 #   ZELLIJ_BIN=/tmp/ws/zellij/target/release/zellij \
@@ -20,15 +20,6 @@
 # Defaults to $ZELLIJ_BIN, else a `zellij` on PATH.
 #
 # Exit status: 0 = PASS, 1 = FAIL.
-#
-# ---------------------------------------------------------------------------
-# One harness reality this test works around
-# ---------------------------------------------------------------------------
-# * Real pane sizes need a real pty size. dump-layout reconstructs split sizes
-#   from live geometry; with a zero/tiny pty the 62% master split reads back as an
-#   even 50%. We force `stty rows 50 cols 200` inside the session so the spiral
-#   renders at its true proportions and the dominant pane is unambiguous. (The
-#   structural skeleton check is size-agnostic and so is robust either way.)
 #
 # The re-keying check (check 2) changes focus inside ONE live session (focus-pane-id)
 # and asserts the dominant pane follows. This requires the fork to keep delivering
@@ -73,8 +64,8 @@ printf '"%s" {\n    ReadApplicationState\n    ChangeApplicationState\n}\n' "$WAS
 # headless driving).
 printf 'show_startup_tips false\nshow_release_notes false\npane_frames true\n' > "$CFG/config.kdl"
 
-# Start a session in a real pty (script provides one; stty gives it a real size so
-# the 62% master split renders true). Returns once the session is listed.
+# Start a session in a real pty (script provides one; stty gives it a real size).
+# Returns once the session is listed.
 start_session() {
   local s="$1"; SESSIONS+=("$s")
   setsid script -qfc \
@@ -112,7 +103,7 @@ skeleton() {
         d'
 }
 
-# The exact skeleton the plugin must produce for N panes (mirrors spiral_kdl() in
+# The exact skeleton the plugin must produce for N panes (mirrors Spiral::to_kdl() in
 # src/main.rs, skeleton only): outermost split vertical, peel one leaf off the
 # trailing side per level, recurse on the leading side flipping direction, base
 # case a single leaf.
@@ -129,8 +120,8 @@ expected_skeleton() {
 }
 
 # The DOMINANT spiral leaf from a live tab: the LAST named pane leaf in textual
-# order. The caterpillar spiral nests { recursion, dominant } at every level, so
-# the root's dominant — the full-height trailing pane — is always the final leaf.
+# order: with the default start=Right the root's dominant is the full-height
+# trailing pane.
 # Size-agnostic (robust whether the split reads back as 62% or an even 50%); the
 # earlier depth-tracking awk was fragile and could misread the dominant.
 dominant_leaf() {
@@ -165,7 +156,7 @@ run_structure() {
 
 # ===========================================================================
 # Check 2 — IDENTITY + RE-KEYING: the focused pane is the dominant pane, and the
-# dominant pane follows focus *live* — a pure `move-focus` within one session
+# dominant pane follows focus *live* — a pure `focus-pane-id` within one session
 # re-tiles so the newly-focused pane takes the dominant slot. This is the whole
 # point of the plugin (focused == most-recently-focused == dominant) and exercises
 # the fork's suppressed-plugin event delivery: the spiral hides itself, yet must

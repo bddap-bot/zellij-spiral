@@ -6,13 +6,10 @@
 //                  box labelled with its pane name (the harness names panes by MRU
 //                  rank: "1" = dominant … "N" = innermost corner).
 //
-// Why we don't use the dump's `size="…%"`: under the headless pty the sizes read
-// back as a flat 50% regardless of the real master share (dump-layout reconstructs
-// from live geometry, and the headless geometry isn't faithful — see
-// test/headless-test.sh header). So we ignore the dump's sizes and re-derive
-// proportions from the *topology*: at every split the dominant (trailing) child
-// gets MASTER and the recursion (leading) child gets the rest, which is exactly
-// what the plugin emits and what a real terminal would render.
+// Why we don't use the dump's `size="…%"`: the sizes can read back as a flat 50%.
+// So we ignore them and re-derive proportions from the *topology*: at every split
+// the dominant child gets MASTER and the recursion child gets the rest, which is
+// exactly what the plugin emits.
 
 const MASTER = parseFloat(process.env.MASTER || '0.62'); // dominant share per split
 const COLS = parseInt(process.env.COLS || '48', 10);     // drawing width  (chars)
@@ -75,9 +72,7 @@ function parseTree(lines) {
 // ---------------------------------------------------------------------------
 // zellij split semantics: a `vertical` split stacks its children left→right
 // (side by side); a `horizontal` split stacks them top→bottom. The spiral always
-// emits exactly two children per split: [recursion (leading), dominant (trailing)].
-// So for `vertical`  the dominant child is on the RIGHT and gets MASTER width;
-//    for `horizontal` the dominant child is on the BOTTOM and gets MASTER height.
+// emits exactly two children per split.
 //
 // We carry rectangles as fractional canvas coordinates [x0,y0,x1,y1] (0..1) so a
 // split's boundary is a single shared coordinate: the lead child's far edge IS the
@@ -105,8 +100,8 @@ function layout(node, x0, y0, x1, y1, boxes) {
   if (kids.length === 1) { layout(kids[0], x0, y0, x1, y1, boxes); return; }
 
   // Pick THIS split's dominant (MASTER) child vs the recursion remainder. The dump's
-  // `size="…%"` is unreliable under a headless pty (flat 50%), so dominance comes
-  // from structure. Two cases:
+  // `size="…%"` is unreliable (it can be a flat 50%), so dominance comes from
+  // structure. Two cases:
   let domFront, dom, rest;
   if (kids.length === 2) {
     // Properly-nested binary split: the spiral is a caterpillar
@@ -119,8 +114,7 @@ function layout(node, x0, y0, x1, y1, boxes) {
     rest = domFront ? b : a;
   } else {
     // >2 children: zellij's dump-layout COLLAPSES a run of consecutive same-direction
-    // splits into one node (e.g. a Top start whose next level is also horizontal
-    // flattens to [dom, remainder-subtree, dom]). A 2-children-only layout silently
+    // splits into one node. A 2-children-only layout silently
     // dropped every child past the second — the missing-pane bug. The dominant of
     // each collapsed level is still a single leaf at one END of the run, and the
     // harness names panes by MRU rank (1 = outermost dominant), so peel the

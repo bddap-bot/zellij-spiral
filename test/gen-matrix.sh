@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Generate one ASCII screenshot per (start, spin) combo — 4 starts × 4 spins = 16 —
 # into screenshots/<start>-<spin>.txt, each prefixed with a header line naming the
-# combo and the fixed 5-pane MRU order. spin is a pattern × turn:
+# combo and the fixed MRU order. spin is a pattern × turn:
 # {Pinwheel,Staircase} × {Cw,Ccw}. Runs the combos sequentially (each is a fresh
 # headless zellij session) so resource use stays bounded and every session is reaped.
 #

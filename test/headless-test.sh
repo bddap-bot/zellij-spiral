@@ -86,7 +86,7 @@ live_tab() {
 }
 
 # Reduce the live tab to a structural skeleton (one token/line): split openers with
-# direction, leaves, closing braces — sizes/names/UI-bars dropped. split_direction
+# direction, leaves, closing braces — sizes/names dropped. split_direction
 # defaults to horizontal when omitted.
 skeleton() {
   live_tab \

@@ -7,9 +7,7 @@
 //                  rank: "1" = dominant … "N" = innermost corner).
 //
 // Why we don't use the dump's `size="…%"`: the sizes can read back as a flat 50%.
-// So we ignore them and re-derive proportions from the *topology*: at every split
-// the dominant child gets MASTER and the recursion child gets the rest, which is
-// exactly what the plugin emits.
+// So we ignore them and re-derive proportions from the *topology*.
 
 const MASTER = parseFloat(process.env.MASTER || '0.62'); // dominant share per split
 const COLS = parseInt(process.env.COLS || '48', 10);     // drawing width  (chars)
@@ -35,8 +33,6 @@ function liveTabLines(dump) {
 
 // A node is either { leaf: true, name } or { split: 'vertical'|'horizontal', children: [...] }.
 // We parse only what the spiral emits: `pane [name=".."] [size=".."] [split_direction=".."] [{ … }]`.
-// Plugin/ui panes (tab-bar/status-bar/borderless/plugin) never appear in the live
-// spiral tab here (the plugin hides itself and drops tiled ui bars), but guard anyway.
 function parseTree(lines) {
   let i = 0;
   function parseChildren() {
@@ -63,7 +59,7 @@ function parseTree(lines) {
     return children;
   }
   const top = parseChildren();
-  // The live tab body is a single root pane; unwrap a lone wrapper.
+  // Unwrap a lone wrapper.
   return top.length === 1 ? top[0] : { split: 'horizontal', children: top };
 }
 
@@ -75,8 +71,9 @@ function parseTree(lines) {
 // emits exactly two children per split.
 //
 // We carry rectangles as fractional canvas coordinates [x0,y0,x1,y1] (0..1) so a
-// split's boundary is a single shared coordinate. Snapping both children to the same grid line at draw time makes
-// neighbours share one border line instead of drawing two adjacent ones.
+// split's boundary is a single shared coordinate. Snapping both
+// children to the same grid line at draw time makes neighbours share one border line
+// instead of drawing two adjacent ones.
 
 function leafCount(node) {
   if (!node) return 0;
@@ -90,7 +87,7 @@ function nameNum(node) {
 }
 
 function layout(node, x0, y0, x1, y1, boxes) {
-  if (!node) return; // defensive: a malformed/empty dump yields holes — skip them
+  if (!node) return;
   if (node.leaf) {
     boxes.push({ name: node.name, x0, y0, x1, y1 });
     return;

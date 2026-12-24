@@ -7,7 +7,7 @@
 //! innermost corner. This requires the forked zellij's
 //! `override_layout_with_pane_ordering`, which lets the plugin pass an explicit
 //! pane-id -> leaf-slot binding. Stock `override_layout` binds retained panes to
-//! slots by zellij's internal pane-id order, which the plugin cannot influence —
+//! slots by zellij's internal order, which the plugin cannot influence —
 //! so without the fork the geometry is right but the wrong pane is dominant.
 
 use std::collections::BTreeMap;
@@ -87,12 +87,12 @@ enum Pattern {
 
 /// How the dominant side moves as the spiral recurses inward — the plugin's `spin`
 /// config. A spin is a `Pattern` × a `Turn`, so `start (4) × spin (2 × 2) = 16`
-/// distinct spirals, every one valid: the type can represent no degenerate or
+/// spirals, every one valid: the type can represent no degenerate or
 /// invalid combination. Both patterns are defined *relative to* `start` (level 0 is
 /// always `start`).
 ///
-/// The config key is `spin`, not `direction`: zellij reserves `direction` as a
-/// built-in plugin-pane attribute and strips it from plugin config — see `load`.
+/// The config key is `spin`, not `direction`: zellij reserves `direction`
+/// and strips it from plugin config — see `load`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 struct Spin {
     pattern: Pattern,
@@ -104,12 +104,9 @@ struct State {
     /// Terminal pane ids in most-recently-focused order: `mru[0]` is the currently
     /// focused pane, `mru[1]` the previously focused, and so on.
     mru: Vec<u32>,
-    /// The focused pane as of our last relayout, or `None` before the first. The
-    /// change-guard keys off this rather than `mru.first()` so the FIRST relayout
-    /// still fires when the focused pane is already first in the freshly-built MRU
-    /// (e.g. it has the lowest pane id) — otherwise that pane never gets its spiral.
+    /// The focused pane as of the last handled change, or `None` before the first.
     last_focused: Option<u32>,
-    /// The live tiled-pane id set (sorted) as of our last relayout. We also relayout
+    /// The live tiled-pane id set (sorted) as of the last handled change. We also relayout
     /// when this changes, so a non-focused pane opening or closing — which leaves
     /// focus untouched — still reflows at once instead of waiting for the next focus
     /// change.
@@ -160,8 +157,8 @@ impl ZellijPlugin for State {
         // fall back to the default spiral rather than failing, so a typo
         // degrades to a sensible layout instead of no layout.
         //
-        // The spin key is `spin`, NOT `direction`: zellij reserves `direction` as a
-        // built-in plugin-pane attribute and silently strips it from a plugin's user
+        // The spin key is `spin`, NOT `direction`: zellij reserves `direction`
+        // and silently strips it from a plugin's user
         // configuration (PluginUserConfiguration::new), so a `direction=…` would never
         // reach this `load`. `start` is not reserved and passes through normally.
         self.start = configuration
@@ -238,8 +235,8 @@ impl State {
 
         // Reconcile the MRU with the live set: forget closed panes, append unseen ones
         // at the back. A new pane usually grabs focus, so the focus-promotion below
-        // immediately makes it dominant; one that opens unfocused stays least-recent
-        // until focused. The MRU stays a permutation of exactly the live set.
+        // immediately makes it dominant; one that opens unfocused starts
+        // least-recent. The MRU stays a permutation of exactly the live set.
         self.mru.retain(|id| live.contains(id));
         for id in &live {
             if !self.mru.contains(id) {
@@ -247,14 +244,12 @@ impl State {
             }
         }
 
-        // Relayout when the focused pane changed since our last relayout, OR when the
+        // Relayout when the focused pane changed since the last handled change, OR when the
         // live pane set changed (a pane opened/closed, or the active tab switched). The
         // focus check ignores the PaneUpdate our own relayout emits — it rearranges
         // panes but changes neither the focused id nor the set, so it never loops — and
         // the set check makes an unfocused pane's open/close reflow at once rather than
-        // waiting for the next focus change. `last_focused` (not `mru.first()`) keys the
-        // focus check so the very first relayout still fires when the focused pane
-        // already sorts first in the freshly-built MRU.
+        // waiting for the next focus change.
         let mut live_set = live.clone();
         live_set.sort_unstable();
         if self.last_focused == Some(focused) && live_set == self.applied {
@@ -293,7 +288,7 @@ impl State {
         override_layout_with_pane_ordering(
             LayoutInfo::Stringified(layout),
             true,  // retain existing terminal panes (rearrange, don't spawn)
-            false, // close tiled plugin panes, the default ui bars included, so
+            false, // close plugin panes, the default ui bars included, so
                    // none takes a spiral slot
             true,  // active tab only
             BTreeMap::new(),
@@ -305,9 +300,7 @@ impl State {
 /// A percentage for a split `size`: ASCII digits + `%`, value in `1..=99`. zellij's
 /// KDL parser accepts `1..=100` and hard-errors outside it — a `0%` or `>100%` size
 /// fails the *whole* layout parse, and `100%` parses but leaves the recursion's
-/// remainder pane zero-size. Restricting to `1..=99` keeps a typo'd `master_size`
-/// from either breaking the layout or collapsing a pane; a rejected value falls back
-/// to the default.
+/// remainder pane no room. A rejected value falls back to the default.
 fn is_percentage(s: &str) -> bool {
     s.strip_suffix('%').is_some_and(|n| {
         !n.is_empty()
@@ -671,8 +664,7 @@ mod tests {
     #[test]
     fn is_percentage_accepts_only_1_to_99() {
         // A split size must be a percentage in 1..=99; 0/100/over, non-digits, or a
-        // missing `%` are rejected so `master_size` falls back to the default rather
-        // than silently collapsing a split to zero width.
+        // missing `%` are rejected so `master_size` falls back to the default.
         for ok in ["1%", "62%", "99%"] {
             assert!(is_percentage(ok), "{ok} should be accepted");
         }

@@ -2,9 +2,9 @@
 
 A [zellij](https://zellij.dev) plugin: **the focused pane takes the dominant slot of a recursive golden spiral; the rest fill inward by how recently they were focused.**
 
-zellij has no notion of "most recently used", so the plugin keeps that order itself — on every focus change it rebuilds the tab with the focused pane in the big slot and the others spiraling toward the corner by recency.
+On every focus change the plugin rebuilds the tab with the focused pane in the big slot and the others spiraling inward by recency.
 
-Two of the sixteen (`1` = focused/dominant … `5` = the oldest, tucked in the corner):
+Two of the sixteen (`1` = focused/dominant … `5` = the oldest):
 
 ```
 start=Right  spin=PinwheelCw  (the default)
@@ -52,7 +52,7 @@ start=Right  spin=StaircaseCw
 +-----------------+----------------------------+
 ```
 
-Same focused pane (`1`, the big slot on the right); Pinwheel spins `3/4/5` around it, Staircase steps them up one side. Focus another pane and it slides into slot `1` and the spiral redraws. All 16 `start × spin` layouts are in [`screenshots/`](screenshots/INDEX.md).
+Same focused pane (`1`, the big slot on the right). Focus another pane and it slides into slot `1` and the spiral redraws. All 16 `start × spin` layouts are in [`screenshots/`](screenshots/INDEX.md).
 
 ## Try it
 
@@ -76,7 +76,7 @@ Pass as plugin key/values (`--configuration k=v` on the CLI, or a `plugin { … 
 
 `spin` is a **pattern × turn**: **Pinwheel** turns the dominant side a quarter-turn per level (a rotating spiral); **Staircase** alternates between `start` and one perpendicular side (a zig-zag). `Cw`/`Ccw` set the chirality. That's `start (4) × spin (4) = 16` layouts, every one a valid spiral — [`screenshots/INDEX.md`](screenshots/INDEX.md) has the full matrix and the side-sequence model.
 
-> It's `spin`, not `direction`: zellij reserves `direction` as a built-in plugin-pane attribute and strips it from plugin config before it reaches the plugin.
+> It's `spin`, not `direction`: zellij reserves `direction` and strips it from plugin config before it reaches the plugin.
 
 ## Why a forked zellij
 

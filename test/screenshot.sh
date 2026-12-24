@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Drive the forked zellij headless, load the spiral plugin with a given
-# (start, spin) config, set a fixed 5-pane MRU order, dump the layout, and
+# (start, spin) config, set a fixed MRU order, dump the layout, and
 # render it as ASCII via render-ascii.js. Prints the ASCII to stdout.
 #
 # Usage:  screenshot.sh <start> <spin> [n_panes]

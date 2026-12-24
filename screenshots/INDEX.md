@@ -7,10 +7,6 @@ focused/dominant pane (the big slot), `2` the next-most-recent, … up to the
 innermost corner. The MRU is fixed (`1` is focused) so every combo is
 directly comparable.
 
-> Proportions: the dominant pane at each level gets **62%** (golden ratio), the
-> remainder 38%. The boxes are drawn at those proportions, derived from the split
-> topology rather than the dumped sizes — see `test/render-ascii.js`.
-
 ## The model — exactly 16 valid states
 
 The layout config is `start (4) × spin (4) = 16`, plus a separate `master_size`
@@ -39,7 +35,7 @@ Which side the **dominant (focused) pane** occupies at the outermost level. Pane
 > reserved and passes through normally.
 
 `spin` is a **pattern × turn**. Level 0 is always `start` (so the focused pane lands
-where asked), which is why every `start × spin` pair is a clean, distinct spiral.
+where asked).
 
 **Pattern:**
 - **Pinwheel** — the dominant side turns a quarter-turn (90°) per level, cycling all

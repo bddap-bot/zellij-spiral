@@ -105,8 +105,8 @@
 
         # ---- one-command launcher ----
         # Writes a layout KDL (two normal panes + a borderless plugin pane loading
-        # the spiral wasm) to a temp file and launches a fresh session under the
-        # fork. Two panes so the spiral has something to arrange on first focus.
+        # the spiral wasm) to a temp file and launches the fork with it.
+        # Two panes so the spiral has something to arrange on first focus.
         spiral-session = pkgs.writeShellApplication {
           name = "zellij-spiral";
           runtimeInputs = [ zellij-forked pkgs.coreutils ];

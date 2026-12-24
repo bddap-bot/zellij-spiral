@@ -11,8 +11,7 @@ fail=0
 cargo-audit audit --file Cargo.lock || fail=1
 actionlint .github/workflows/*.y*ml || fail=1
 
-# Any line mentioning `uses` must be a plain `uses: actions/<name>@<sha>`, so
-# unusual YAML spellings fail closed rather than slipping past.
+# Any line mentioning `uses` must be a plain `uses: actions/<name>@<sha>`.
 bad=$(grep -nH 'uses' .github/workflows/*.y*ml |
   grep -vE '^[^:]+:[0-9]+:\s*(-\s+)?uses:\s+actions/[A-Za-z0-9_.-]+@[0-9a-f]{40}(\s+#.*)?$')
 if [ -n "$bad" ]; then

@@ -122,7 +122,7 @@
                 }
             }
             EOF
-            exec zellij --layout "$layout"
+            zellij --layout "$layout"
           '';
         };
       in

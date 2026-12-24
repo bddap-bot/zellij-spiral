@@ -2,7 +2,7 @@
 
 A [zellij](https://zellij.dev) plugin: **the focused pane takes the dominant slot of a recursive golden spiral; the rest fill inward by how recently they were focused.**
 
-On every focus change the plugin rebuilds the tab with the focused pane in the big slot and the others spiraling inward by recency.
+When focus moves to another tiled pane, the plugin rebuilds the tab with the focused pane in the big slot and the others spiraling inward by recency.
 
 Two of the sixteen (`1` = focused/dominant … `5` = the oldest):
 
@@ -80,7 +80,7 @@ Pass as plugin key/values (`--configuration k=v` on the CLI, or a `plugin { … 
 
 ## Why a forked zellij
 
-Stock zellij binds retained panes to layout slots by its own internal order, with no plugin lever to override it — so the geometry is right but the *wrong* pane lands in the dominant slot. The plugin needs [`bddap-bot/zellij` @ `pane-slot-binding`](https://github.com/bddap-bot/zellij/tree/pane-slot-binding), which adds an `override_layout_with_pane_ordering` command to `zellij-tile`. `nix run` above builds and runs it for you.
+Stock zellij binds retained panes to layout slots by its own internal order, with no way for a plugin to specify it — so the geometry is right but the *wrong* pane lands in the dominant slot. The plugin needs [`bddap-bot/zellij` @ `pane-slot-binding`](https://github.com/bddap-bot/zellij/tree/pane-slot-binding), which adds an `override_layout_with_pane_ordering` command to `zellij-tile`. `nix run` above builds and runs it for you.
 
 ## Building by hand
 

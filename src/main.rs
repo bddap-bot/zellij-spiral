@@ -1,5 +1,5 @@
 //! zellij-spiral — arrange the terminal panes of the active tab into a recursive
-//! golden spiral, re-keyed on every focus change so the focused (most-recently-
+//! golden spiral, re-keyed on tiled focus changes so the focused (most-recently-
 //! focused) pane occupies the dominant slot.
 //!
 //! Panes are bound to slots by most-recently-focused order: the focused pane gets
@@ -7,7 +7,7 @@
 //! innermost corner. This requires the forked zellij's
 //! `override_layout_with_pane_ordering`, which lets the plugin pass an explicit
 //! pane-id -> leaf-slot binding. Stock `override_layout` binds retained panes to
-//! slots by zellij's internal order, which the plugin cannot influence —
+//! slots by zellij's internal order, which the plugin cannot specify —
 //! so without the fork the geometry is right but the wrong pane is dominant.
 
 use std::collections::BTreeMap;
